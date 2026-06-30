@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Contractions">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1a2e">
+<title>Contraction Timer</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23e0457b'/%3E%3Ccircle cx='50' cy='55' r='30' fill='none' stroke='white' stroke-width='6'/%3E%3Cline x1='50' y1='55' x2='50' y2='35' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='50' y1='55' x2='65' y2='55' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='40' y1='18' x2='60' y2='18' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23e0457b'/%3E%3Ccircle cx='50' cy='55' r='30' fill='none' stroke='white' stroke-width='6'/%3E%3Cline x1='50' y1='55' x2='50' y2='35' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='50' y1='55' x2='65' y2='55' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='40' y1='18' x2='60' y2='18' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --card: #232342;
+    --pink: #e0457b;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --amber: #f39c12;
+    --text: #f1f1f6;
+    --muted: #9b9bb5;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overscroll-behavior-y: contain;
+  }
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; }
+  h1 { text-align: center; font-size: 1.3rem; font-weight: 600; margin: 10px 0 4px; letter-spacing: .3px; }
+  .subtitle { text-align: center; color: var(--muted); font-size: .85rem; margin-bottom: 18px; }
+
+  .banner {
+    display: none;
+    background: linear-gradient(135deg, var(--red), #c0392b);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: .92rem;
+    line-height: 1.4;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(231,76,60,.35);
+  }
+  .banner.show { display: block; }
+
+  .timerCard {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 22px 16px 26px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .liveClock {
+    font-variant-numeric: tabular-nums;
+    font-size: 2.6rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    min-height: 3rem;
+  }
+  .liveLabel { color: var(--muted); font-size: .85rem; margin-bottom: 18px; }
+
+  #mainBtn {
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 28px 10px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: white;
+    background: var(--green);
+    box-shadow: 0 6px 0 #239b56, 0 8px 18px rgba(46,204,113,.3);
+    transition: transform .05s ease;
+  }
+  #mainBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #239b56; }
+  #mainBtn.active {
+    background: var(--red);
+    box-shadow: 0 6px 0 #a93226, 0 8px 18px rgba(231,76,60,.35);
+    animation: pulse 1.4s infinite;
+  }
+  #mainBtn.active:active { box-shadow: 0 2px 0 #a93226; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 6px 0 #a93226, 0 8px 18px rgba(231,76,60,.35); }
+    50% { box-shadow: 0 6px 0 #a93226, 0 8px 28px rgba(231,76,60,.6); }
+  }
+
+  .statsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .statCard {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .statVal { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .statLbl { color: var(--muted); font-size: .72rem; margin-top: 2px; text-transform: uppercase; letter-spacing: .4px; }
+
+  .actionRow { display: flex; gap: 10px; margin-bottom: 18px; }
+  .smallBtn {
+    flex: 1;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid #38385c;
+    border-radius: 12px;
+    padding: 12px 8px;
+    font-size: .85rem;
+    font-weight: 600;
+  }
+  .smallBtn.danger { color: var(--red); border-color: rgba(231,76,60,.4); }
+
+  h2 { font-size: 1rem; margin: 0 0 10px; color: var(--muted); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: center; padding: 9px 4px; font-size: .85rem; }
+  thead th { color: var(--muted); font-weight: 600; font-size: .72rem; text-transform: uppercase; border-bottom: 1px solid #38385c; }
+  tbody tr:not(:last-child) td { border-bottom: 1px solid #2b2b4d; }
+  tbody tr:first-child td { color: var(--text); font-weight: 600; }
+  .empty { text-align: center; color: var(--muted); padding: 22px 0; font-size: .9rem; }
+
+  .footer-note {
+    margin-top: 22px;
+    font-size: .75rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+    padding: 0 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Contraction Timer</h1>
+  <div class="subtitle">Tap once when it starts, again when it ends</div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="timerCard">
+    <div class="liveClock" id="liveClock">00:00</div>
+    <div class="liveLabel" id="liveLabel">Ready</div>
+    <button id="mainBtn">Start Contraction</button>
+  </div>
+
+  <div class="statsGrid">
+    <div class="statCard"><div class="statVal" id="statCount">0</div><div class="statLbl">Last 60 min</div></div>
+    <div class="statCard"><div class="statVal" id="statAvgInterval">--</div><div class="statLbl">Avg apart (last 5)</div></div>
+    <div class="statCard"><div class="statVal" id="statAvgDuration">--</div><div class="statLbl">Avg length (last 5)</div></div>
+    <div class="statCard"><div class="statVal" id="statLastInterval">--</div><div class="statLbl">Since last start</div></div>
+  </div>
+
+  <div class="actionRow">
+    <button class="smallBtn" id="undoBtn">Undo Last</button>
+    <button class="smallBtn" id="exportBtn">Copy Log</button>
+    <button class="smallBtn danger" id="clearBtn">Clear All</button>
+  </div>
+
+  <h2>History</h2>
+  <table>
+    <thead><tr><th>Started</th><th>Length</th><th>Apart</th></tr></thead>
+    <tbody id="historyBody"></tbody>
+  </table>
+  <div class="empty" id="emptyMsg">No contractions logged yet.</div>
+
+  <div class="footer-note">
+    This is a timing tool, not medical advice. Many providers use the "5-1-1 rule" (contractions 5 min apart, lasting 1 min, for 1 hour) as a guide to head in &mdash; but always follow your doctor or midwife's specific instructions, and call them with any concerns regardless of what this app shows.
+  </div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'contractionLog_v1';
+  var log = [];
+  try { log = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch(e) { log = []; }
+
+  var mainBtn = document.getElementById('mainBtn');
+  var liveClock = document.getElementById('liveClock');
+  var liveLabel = document.getElementById('liveLabel');
+  var historyBody = document.getElementById('historyBody');
+  var emptyMsg = document.getElementById('emptyMsg');
+  var banner = document.getElementById('banner');
+
+  var tickTimer = null;
+
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(log)); }
+
+  function fmtClock(ms) {
+    var totalSec = Math.floor(ms / 1000);
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function fmtDuration(ms) {
+    var totalSec = Math.round(ms / 1000);
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    if (m === 0) return s + 's';
+    return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
+  }
+
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    var h = d.getHours();
+    var m = d.getMinutes();
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) h = 12;
+    return h + ':' + (m < 10 ? '0' : '') + m + ' ' + ampm;
+  }
+
+  function vibrate(pattern) {
+    if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch(e) {} }
+  }
+
+  function currentlyActive() {
+    return log.length > 0 && log[log.length - 1].end === null;
+  }
+
+  function startContraction() {
+    log.push({ start: Date.now(), end: null });
+    save();
+    vibrate(40);
+    render();
+    startTick();
+  }
+
+  function stopContraction() {
+    var c = log[log.length - 1];
+    c.end = Date.now();
+    save();
+    vibrate([30, 60, 30]);
+    stopTick();
+    render();
+  }
+
+  function undoLast() {
+    if (!log.length) return;
+    if (!confirm('Remove the most recent entry?')) return;
+    log.pop();
+    save();
+    stopTick();
+    render();
+  }
+
+  function clearAll() {
+    if (!log.length) return;
+    if (!confirm('Clear the entire contraction log? This cannot be undone.')) return;
+    log = [];
+    save();
+    stopTick();
+    render();
+  }
+
+  function exportLog() {
+    if (!log.length) { alert('No data to copy yet.'); return; }
+    var lines = ['Contraction Log - ' + new Date().toLocaleString()];
+    var prevStart = null;
+    log.forEach(function(c, i) {
+      var dur = c.end ? fmtDuration(c.end - c.start) : '(ongoing)';
+      var apart = prevStart !== null ? fmtDuration(c.start - prevStart) : '--';
+      lines.push((i + 1) + '. Start ' + fmtTime(c.start) + ' | Length ' + dur + ' | Apart ' + apart);
+      prevStart = c.start;
+    });
+    var text = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        alert('Log copied to clipboard.');
+      }, function() {
+        prompt('Copy this text manually:', text);
+      });
+    } else {
+      prompt('Copy this text manually:', text);
+    }
+  }
+
+  function startTick() {
+    stopTick();
+    tickTimer = setInterval(updateLiveClock, 250);
+    updateLiveClock();
+  }
+  function stopTick() {
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+  }
+
+  function updateLiveClock() {
+    if (currentlyActive()) {
+      var c = log[log.length - 1];
+      liveClock.textContent = fmtClock(Date.now() - c.start);
+      liveLabel.textContent = 'Contraction in progress';
+    } else {
+      liveClock.textContent = '00:00';
+      liveLabel.textContent = 'Ready';
+    }
+  }
+
+  function computeStats() {
+    var completed = log.filter(function(c) { return c.end !== null; });
+    var now = Date.now();
+
+    // count in last 60 minutes (by start time)
+    var countLast60 = log.filter(function(c) { return (now - c.start) <= 60 * 60 * 1000; }).length;
+
+    // intervals (start-to-start), in chronological order
+    var intervals = [];
+    for (var i = 1; i < log.length; i++) {
+      intervals.push(log[i].start - log[i - 1].start);
+    }
+    var last5Intervals = intervals.slice(-5);
+    var avgInterval = last5Intervals.length ? last5Intervals.reduce(function(a,b){return a+b;},0) / last5Intervals.length : null;
+
+    var last5Durations = completed.slice(-5).map(function(c) { return c.end - c.start; });
+    var avgDuration = last5Durations.length ? last5Durations.reduce(function(a,b){return a+b;},0) / last5Durations.length : null;
+
+    var lastInterval = intervals.length ? intervals[intervals.length - 1] : null;
+    // if a contraction is currently active and there's a prior one, show live "since last start"
+    if (currentlyActive() && log.length >= 2) {
+      lastInterval = log[log.length - 1].start - log[log.length - 2].start;
+    }
+
+    return { countLast60: countLast60, avgInterval: avgInterval, avgDuration: avgDuration, lastInterval: lastInterval, intervals: intervals };
+  }
+
+  function check511(stats) {
+    // Approximate 5-1-1 rule: over the last ~60 minutes, average interval <=5min, average duration >=1min,
+    // and the pattern has been sustained for at least ~55 minutes.
+    var completed = log.filter(function(c) { return c.end !== null; });
+    if (completed.length < 4) return false;
+    var now = Date.now();
+    var windowStart = now - 60 * 60 * 1000;
+    var inWindow = completed.filter(function(c) { return c.start >= windowStart; });
+    if (inWindow.length < 4) return false;
+
+    var firstInWindow = inWindow[0];
+    var sustainedMs = now - firstInWindow.start;
+    if (sustainedMs < 50 * 60 * 1000) return false;
+
+    var ivals = [];
+    for (var i = 1; i < inWindow.length; i++) ivals.push(inWindow[i].start - inWindow[i-1].start);
+    var avgIval = ivals.reduce(function(a,b){return a+b;},0) / ivals.length;
+    var avgDur = inWindow.reduce(function(a,b){return a + (b.end - b.start);}, 0) / inWindow.length;
+
+    return avgIval <= 5.5 * 60 * 1000 && avgDur >= 50 * 1000;
+  }
+
+  function render() {
+    // button state
+    if (currentlyActive()) {
+      mainBtn.textContent = 'Stop Contraction';
+      mainBtn.classList.add('active');
+      startTick();
+    } else {
+      mainBtn.textContent = 'Start Contraction';
+      mainBtn.classList.remove('active');
+      stopTick();
+      updateLiveClock();
+    }
+
+    var stats = computeStats();
+    document.getElementById('statCount').textContent = stats.countLast60;
+    document.getElementById('statAvgInterval').textContent = stats.avgInterval !== null ? fmtDuration(stats.avgInterval) : '--';
+    document.getElementById('statAvgDuration').textContent = stats.avgDuration !== null ? fmtDuration(stats.avgDuration) : '--';
+    document.getElementById('statLastInterval').textContent = stats.lastInterval !== null ? fmtDuration(stats.lastInterval) : '--';
+
+    // banner
+    if (check511(stats)) {
+      banner.textContent = "Pattern looks like the \"5-1-1 rule\" (contractions ~5 min apart, ~1 min long, for about an hour). This is a common signal to call your provider or head to the hospital — check with them.";
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+
+    // history table, most recent first
+    historyBody.innerHTML = '';
+    if (!log.length) {
+      emptyMsg.style.display = 'block';
+    } else {
+      emptyMsg.style.display = 'none';
+      var rows = log.slice().reverse();
+      rows.forEach(function(c, idx) {
+        var realIdx = log.length - 1 - idx;
+        var prevStart = realIdx > 0 ? log[realIdx - 1].start : null;
+        var apart = prevStart !== null ? fmtDuration(c.start - prevStart) : '--';
+        var dur = c.end !== null ? fmtDuration(c.end - c.start) : 'ongoing';
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + fmtTime(c.start) + '</td><td>' + dur + '</td><td>' + apart + '</td>';
+        historyBody.appendChild(tr);
+      });
+    }
+  }
+
+  mainBtn.addEventListener('click', function() {
+    if (currentlyActive()) stopContraction(); else startContraction();
+  });
+  document.getElementById('undoBtn').addEventListener('click', undoLast);
+  document.getElementById('clearBtn').addEventListener('click', clearAll);
+  document.getElementById('exportBtn').addEventListener('click', exportLog);
+
+  // keep live clock + 60-min count fresh even when idle
+  setInterval(function() {
+    if (!currentlyActive()) {
+      var stats = computeStats();
+      document.getElementById('statCount').textContent = stats.countLast60;
+    }
+  }, 15000);
+
+  render();
+})();
+</script>
+</body>
+</html>
